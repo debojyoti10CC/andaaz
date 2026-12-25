@@ -1,0 +1,16 @@
+{
+  "name": "andaaz",
+  "version": "1.0.0",
+  "description": "Your mother explains a dish in her own language. Andaaz asks what she skipped, then cooks with you in her voice.",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.js",
+    "sample": "node scripts/make-sample.js",
+    "site-key": "node scripts/site-key.js",
+    "deploy": "npx --yes wrangler deploy",
+    "test": "node --test test/*.test.js"
+  },
+  "license": "MIT"
+}

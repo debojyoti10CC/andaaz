@@ -81,3 +81,9 @@ test('from a link to a recipe, a question in the kitchen, and back to her', asyn
   assert.equal((await post('hello', her))[1].turn.english, 'How much chilli?'); assert.equal((await post('delete', { id: m.id, key: m.talk }))[0], 403); assert.equal((await post('delete', { id: m.id, key: m.owner }))[0], 200); assert.equal((await fetch(`${base}/api/recipe?id=${m.id}`)).status, 404);
   const [, s] = await post(`ask?id=${SAMPLE.id}&step=1`, wav); assert.equal(s.want, 'question'); assert.equal(SAMPLE.pending.length, 0);
 });
+
+test('a sign the step already mentions is not repeated', async () => {
+  const { fresh } = await import('../lib/recipe.js');
+  assert.equal(fresh('The cumin seeds start crackling', 'Add cumin seeds. When they start crackling, add garlic.'), '');
+  assert.equal(fresh('Golden at the edges', 'Fry the onion.'), 'Golden at the edges');
+});

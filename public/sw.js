@@ -1,5 +1,5 @@
 /** Lets the app open from the home screen. Pages come from the network first, so nobody is stuck on an old version. */
-const KEEP = 'andaaz-1';
+const KEEP = 'andaaz-2';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((all) => Promise.all(all.filter((k) => k.startsWith('andaaz-') && k !== KEEP).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {

@@ -2,6 +2,7 @@ import { $, api, copy, dabba, esc, shelf, SPICES, whatsapp } from './kit.js';
 import { audio, hush, load, Mic, play } from './audio.js';
 import { WORDS } from './words.js';
 import { icon } from './icons.js';
+import { canClip, clipSheet } from './clip.js';
 
 const id = location.hash.slice(1), SAMPLE = id === 'SampleDalTadka01', mine = shelf.find(id);
 let d = null, r = null, poll = 0;
@@ -24,6 +25,8 @@ const talks = () => `<ul class="talks">${d.turns.map((t) => `<li class="${t.by}"
 const send = (label) => `<a class="btn red" target="_blank" rel="noopener" href="${esc(whatsapp(message()))}">${label}</a><button class="btn plain" id="copy">Copy the link</button>`;
 const wire = () => { if ($('copy')) $('copy').onclick = () => copy(talkLink(), $('copy')); };
 
+/** What is worth sending: her advice first, then each step. Very long stretches make a dull video. */
+const moments = () => [...r.tips.map((t) => ({ label: t.text, english: t.text, v: t.voice })), ...r.steps.map((s, i) => ({ label: `Step ${i + 1}: ${s.short}`, english: s.text, v: s.voice }))].filter((m) => m.v).map(({ label, english, v }) => ({ label, english, words: v.words, ...(still.has(v.clip) ? { url: src(v.clip), span: v } : { url: src(v.clip, v), span: null }) }));
 function waitingPage() {
   const spoken = d.turns.filter((t) => t.by === 'her').length;
   $('page').innerHTML = `<div class="wait">${dabba(Math.min(6, spoken))}${spoken
@@ -40,8 +43,10 @@ function recipePage() {
   <section><h2>How it is made</h2><ol class="list">${r.steps.map((s, i) => `<li class="stepline"><div><h3>${i + 1}. ${esc(s.short)}</h3><p>${esc(s.text)}${s.look ? ` <span class="soft">${esc(s.look)}.</span>` : ''}</p></div>${button(s.voice, `Hear ${d.who} explain step ${i + 1}`)}</li>`).join('')}</ol>
   ${r.tips.length ? `<h2 style="margin-top:44px">${esc(d.who)} also said</h2><ul class="list">${r.tips.map((t) => `<li class="stepline"><p>${esc(t.text)}</p>${button(t.voice, 'Hear it')}</li>`).join('')}</ul>` : ''}</section></div>
   ${ask.length ? `<section class="card"><h2>Still to ask ${esc(d.who)}</h2><ul>${ask.map((q) => `<li>${esc(q)}</li>`).join('')}</ul>${mine ? `<p style="margin-top:14px">Ask on your next call, or send the link again and Andaaz will ask. The answers go into the recipe.</p><div class="row">${send('Send on WhatsApp')}</div>` : ''}</section>` : ''}
+  ${canClip() && moments().length ? `<section class="card yellow noprint"><h2>Send ${esc(d.who)}’s voice to the family</h2><p>Pick a moment, add a photo of your dish, and Andaaz makes a short video.</p><div class="row"><button class="btn" id="clip">Make a video</button></div></section>` : ''}
   <section class="card noprint"><h2>The whole conversation</h2>${talks()}</section>
   <p class="noprint row" style="margin-top:32px"><button class="text" id="share">Share with family</button><button class="text" id="print">Print</button>${mine?.owner ? '<button class="text bad" id="del">Delete recipe and recordings</button>' : ''}</p>`;
+  if ($('clip')) $('clip').onclick = () => clipSheet($('sheet'), { who: d.who, dish: r.title, ai: SAMPLE, moments: moments() });
   wire(); $('go').onclick = () => cook(0); $('print').onclick = () => print();
   $('share').onclick = async () => { const url = location.href; if (navigator.share) { try { await navigator.share({ title: document.title, url }); } catch { /* changed their mind */ } } else copy(url, $('share')); };
   if ($('del')) $('del').onclick = async () => { const b = $('del'); if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tap again to delete for everyone'; return; } try { await api('delete', { id, key: mine.owner }); shelf.drop(id); location.href = '/'; } catch (e) { b.textContent = e.message; } };
@@ -123,7 +128,8 @@ async function served() {
   const phone = shelf.find(id)?.phone || '';
   c.innerHTML = `<div class="bar"><span>${esc(r.title)}</span><button class="text" id="out">Close</button></div><div class="mid"><h2>Now call ${esc(d.who)}.</h2><p>Show them what you made.</p>
   ${ask.length ? `<div class="reply" style="background:#fff;color:#14241D"><b>And ask</b><ul style="padding-left:1.1em">${ask.slice(0, 4).map((q) => `<li>${esc(q)}</li>`).join('')}</ul></div>` : ''}
-  <form id="ring" style="padding:0;background:none"><label><span>${esc(d.who)}’s number, kept only on this phone</span><input type="tel" name="phone" autocomplete="off" inputmode="tel" value="${esc(phone)}" style="color:#14241D;border-color:#fff"></label><button class="btn plain">${icon.call} Call ${esc(d.who)}</button></form></div>`;
+  <form id="ring" style="padding:0;background:none"><label><span>${esc(d.who)}’s number, kept only on this phone</span><input type="tel" name="phone" autocomplete="off" inputmode="tel" value="${esc(phone)}" style="color:#14241D;border-color:#fff"></label><button class="btn plain">${icon.call} Call ${esc(d.who)}</button></form>${canClip() && moments().length ? '<button class="text" id="after" style="align-self:start">Make a video for the family group</button>' : ''}</div>`;
+  if ($('after')) $('after').onclick = () => { close(); setTimeout(() => clipSheet($('sheet'), { who: d.who, dish: r.title, ai: SAMPLE, moments: moments() }), 60); };
   $('out').onclick = close; $('ring').onsubmit = (e) => { e.preventDefault(); const n = e.target.phone.value.replace(/[^\d+]/g, ''); if (n.length < 5) { e.target.phone.focus(); return; } if (!SAMPLE) shelf.put({ id, phone: n }); location.href = `tel:${n}`; };
 }
 

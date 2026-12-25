@@ -4,6 +4,10 @@
 
 *Andaaz* is Hindi for "by feel", which is how she measures everything. "थोड़ी सी हल्दी, नमक अंदाज़ से" is all a beginner gets, and it is not enough to cook from.
 
+**[Watch the film](https://andaaz-home.sleek-portfolio.workers.dev/#film)** · **[Landing page](https://andaaz-home.sleek-portfolio.workers.dev)** · **[Open the app](https://andaaz.sleek-portfolio.workers.dev)** · **[Cook the sample](https://andaaz.sleek-portfolio.workers.dev/cook#SampleDalTadka01)**
+
+![Her page, the recipe, cooking mode and the final call](docs/screens.png)
+
 Built for the Sarvam AI Year-End Hackathon, track: Call Family More.
 
 ## How it works
@@ -13,6 +17,7 @@ Built for the Sarvam AI Year-End Hackathon, track: Call Family More.
 3. **You get a recipe in English.** Tap any amount or step to hear the exact second she said it. If she never gave an amount, the recipe says so.
 4. **You cook hands free.** Say "next", ask "how much ghee?" in any language, start a timer. She speaks first, then the guide.
 5. **You call her.** What she didn't cover is on a list. Ask on the call, or open her link again and Andaaz asks her. Her answers go into the recipe.
+6. **You send the family a video.** Pick something she said, add a photo of your dish, and it makes a short clip of her voice with the words lighting up. It is made on your phone, and the photo is not uploaded.
 
 ## She said it, or it isn't there
 
@@ -69,4 +74,4 @@ npm run sample           # the whole journey with real calls, about 6 credits
 - `lib/prompts.js` holds the prompts, `lib/sarvam.js` the Sarvam calls, `lib/budget.js` the spending limit
 - `public/js/talk.js` is her page, `cook.js` the recipe and kitchen, `audio.js` tells speech from a noisy cooker
 
-MIT licensed.
+MIT licensed. `public/vendor/mp4-muxer.js` is by Vanilagy, also MIT.

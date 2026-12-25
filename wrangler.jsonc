@@ -4,7 +4,8 @@
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
-  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "routes": [{ "pattern": "andaaz.djyo.tech/app*", "zone_name": "djyo.tech" }],
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*", "/app", "/app/*"] },
   "durable_objects": { "bindings": [{ "name": "POT", "class_name": "Pot" }, { "name": "LEDGER", "class_name": "Ledger" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Pot", "Ledger"] }],
   // Credits this public site may spend: in total, and in one day. Set the key with: npm run site-key

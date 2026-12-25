@@ -4,7 +4,7 @@
 
 *Andaaz* is Hindi for "by feel", which is how she measures everything. "थोड़ी सी हल्दी, नमक अंदाज़ से" is all a beginner gets, and it is not enough to cook from.
 
-**[Watch the film](https://andaaz-home.sleek-portfolio.workers.dev/#film)** · **[Landing page](https://andaaz-home.sleek-portfolio.workers.dev)** · **[Open the app](https://andaaz.sleek-portfolio.workers.dev)** · **[Cook the sample](https://andaaz.sleek-portfolio.workers.dev/cook#SampleDalTadka01)**
+**[Watch the film](https://andaaz.djyo.tech/#film)** · **[Landing page](https://andaaz.djyo.tech)** · **[Open the app](https://andaaz.djyo.tech/app/)** · **[Cook the sample](https://andaaz.djyo.tech/app/cook#SampleDalTadka01)**
 
 ![Her page, the recipe, cooking mode and the final call](docs/screens.png)
 

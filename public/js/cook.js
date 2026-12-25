@@ -9,10 +9,10 @@ let d = null, r = null, poll = 0;
 $('mark').innerHTML = dabba(); addEventListener('hashchange', () => location.reload());
 
 const still = new Set(); // clips that ship with the site
-const src = (c, v) => still.has(c) ? `/sample/${c}.mp3` : `/api/clip?id=${id}&c=${c}${v ? `&from=${v.from}&to=${v.to}` : ''}`;
+const src = (c, v) => still.has(c) ? `sample/${c}.mp3` : `api/clip?id=${id}&c=${c}${v ? `&from=${v.from}&to=${v.to}` : ''}`;
 /** Her exact seconds. The server cuts them out; the sample's files are whole, so there the player does it. */
 const hers = (v) => still.has(v.clip) ? play(src(v.clip), v) : play(src(v.clip, v));
-const talkLink = () => mine && `${location.origin}/talk#${id}.${mine.talk}`;
+const talkLink = () => mine && new URL(`talk#${id}.${mine.talk}`, location.href).href;
 const message = () => `${WORDS[d.lang].share} ${talkLink()}`;
 const button = (v, label) => v ? `<button class="play" data-voice='${esc(JSON.stringify({ clip: v.clip, from: v.from, to: v.to }))}' aria-label="${esc(label)}">${icon.play}</button>` : '';
 document.addEventListener('click', async (e) => {
@@ -49,7 +49,7 @@ function recipePage() {
   if ($('clip')) $('clip').onclick = () => clipSheet($('sheet'), { who: d.who, dish: r.title, ai: SAMPLE, moments: moments() });
   wire(); $('go').onclick = () => cook(0); $('print').onclick = () => print();
   $('share').onclick = async () => { const url = location.href; if (navigator.share) { try { await navigator.share({ title: document.title, url }); } catch { /* changed their mind */ } } else copy(url, $('share')); };
-  if ($('del')) $('del').onclick = async () => { const b = $('del'); if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tap again to delete for everyone'; return; } try { await api('delete', { id, key: mine.owner }); shelf.drop(id); location.href = '/'; } catch (e) { b.textContent = e.message; } };
+  if ($('del')) $('del').onclick = async () => { const b = $('del'); if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tap again to delete for everyone'; return; } try { await api('delete', { id, key: mine.owner }); shelf.drop(id); location.href = './'; } catch (e) { b.textContent = e.message; } };
   if (r.steps[0].voice) load(still.has(r.steps[0].voice.clip) ? src(r.steps[0].voice.clip) : src(r.steps[0].voice.clip, r.steps[0].voice)).catch(() => {});
 }
 
@@ -89,7 +89,7 @@ function startTimer() {
   timer = { end: Date.now() + m * 60000, name: r.steps[step].short }; timer.every = setInterval(tick, 500); draw();
 }
 function tick() {
-  if (timer && Date.now() >= timer.end) { clearInterval(timer.every); const name = timer.name; timer = null; navigator.vibrate?.([400, 200, 400]); if (!$('cook').hidden) { reply = { said: name, answer: 'Your timer is done.', source: 'her' }; draw(); talk([() => play('/audio/timer.mp3'), () => play('/audio/timer.mp3')]); } return; }
+  if (timer && Date.now() >= timer.end) { clearInterval(timer.every); const name = timer.name; timer = null; navigator.vibrate?.([400, 200, 400]); if (!$('cook').hidden) { reply = { said: name, answer: 'Your timer is done.', source: 'her' }; draw(); talk([() => play('audio/timer.mp3'), () => play('audio/timer.mp3')]); } return; }
   const b = $('time'); if (b) b.textContent = timer ? `${clock(timer.end - Date.now())} left, tap to cancel` : `Start ${r.steps[step].minutes} minute timer`;
 }
 async function heard(wav) {
@@ -136,10 +136,10 @@ async function served() {
 async function refresh() {
   clearTimeout(poll);
   try {
-    const was = d ? `${d.turns.length}|${d.recipe?.heard}|${(d.waiting || []).length}` : ''; d = SAMPLE ? await (await fetch('/sample/recipe.json')).json() : await api(`recipe?id=${id}`); r = d.recipe;
+    const was = d ? `${d.turns.length}|${d.recipe?.heard}|${(d.waiting || []).length}` : ''; d = SAMPLE ? await (await fetch('sample/recipe.json')).json() : await api(`recipe?id=${id}`); r = d.recipe;
     if (SAMPLE) { d.turns.forEach((t) => still.add(t.clip)); r.steps.forEach((s) => still.add(s.guide)); }
     if (was !== `${d.turns.length}|${r?.heard}|${(d.waiting || []).length}`) { guides.clear(); if (r) recipePage(); else waitingPage(); }
-  } catch (e) { if (!d || e.status === 404) { $('page').innerHTML = `<div class="wait"><h1 style="font-size:2.2rem">${esc(e.message)}</h1><p style="margin-top:16px"><a href="/">Go to the start</a></p></div>`; if (e.status === 404) return; } }
+  } catch (e) { if (!d || e.status === 404) { $('page').innerHTML = `<div class="wait"><h1 style="font-size:2.2rem">${esc(e.message)}</h1><p style="margin-top:16px"><a href="./">Go to the start</a></p></div>`; if (e.status === 404) return; } }
   if (!SAMPLE && !r) poll = setTimeout(refresh, document.hidden ? 15000 : 4000);
 }
 refresh();

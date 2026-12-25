@@ -5,7 +5,7 @@ import { FONT, WORDS } from './words.js';
 const [id, key] = location.hash.slice(1).split('.');
 let W = WORDS.en, turn = null, mic = null, state = 'ready', asked = 0, sending = Promise.resolve(), waiting = 0, lost = [], heard = 0;
 const show = (o) => { for (const [k, v] of Object.entries(o)) { if (typeof v === 'boolean') $(k).hidden = !v; else $(k).textContent = v; } };
-const clip = (c) => `/api/clip?id=${id}&c=${c}`;
+const clip = (c) => `api/clip?id=${id}&c=${c}`;
 $('bowl').innerHTML = dabba(0);
 
 function send(wav) {

@@ -47,7 +47,10 @@ export class Ledger extends DurableObject {
 
 export default {
   async fetch(request, env, ctx) {
-    if (!new URL(request.url).pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
+    const url = new URL(request.url); // on andaaz.djyo.tech the app lives under /app/, beside the landing page
+    if (url.pathname === '/app') return Response.redirect(`${url.origin}/app/${url.search}`, 301);
+    if (url.pathname.startsWith('/app/')) { url.pathname = url.pathname.slice(4); request = new Request(url, request); }
+    if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
     const ledger = env.LEDGER.get(env.LEDGER.idFromName('site')), cap = Number(env.CREDIT_CAP), dayCap = Number(env.DAY_CAP), pot = (id) => env.POT.get(env.POT.idFromName(id));
     const sarvam = new Sarvam(env.SARVAM_API_KEY, {
       async reserve(product, cost) { const t = await ledger.reserve(product, cost, cap, dayCap); if (!t) throw new OverBudget('Cap reached'); return t; },
